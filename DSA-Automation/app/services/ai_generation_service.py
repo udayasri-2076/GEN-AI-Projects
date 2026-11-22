@@ -273,12 +273,19 @@ IMPORTANT:
 
 The user writes code together with the explanation.
 
-The dry run is performed directly beside the code.
+Every approach has a DRY RUN TABLE written as comment
+lines directly above its code, AND short side comments
+beside the code lines that carry the same real values.
 
-Do not move the complete dry run into a separate
-paragraph.
+The table and the side comments must agree with each
+other and with the real code.
 
-Do not replace the detailed dry-run style with
+Do not write long one-line comments that trace every
+iteration with the words "Iteration 1:", "Iteration 2:".
+Keep each side comment short (about 40 characters) and
+separate iterations with " | ".
+
+Do not replace the table and the value comments with
 short generic comments.
 
 Use the user's reference as the source of truth.
@@ -317,17 +324,27 @@ CRITICAL CODE OUTPUT REQUIREMENTS:
 1. Preserve real newline characters in all Java and Python code.
 2. Never compress multiple statements onto one line.
 3. Use standard indentation and separate statements onto individual lines.
-4. Include detailed inline dry-run comments showing variable values,
-   loop iterations, condition results, and updates.
+4. Write a dry run table (as comments) above each approach's code, and
+   short side comments beside the code with the real values for each
+   iteration, condition result, and update.
 5. Include a complete, runnable solution with the required class and method.
 6. Before returning JSON, verify that code strings contain proper line breaks.
 7. Apply these requirements to BOTH initial generation and regeneration.
-The code must contain detailed learning comments
-similar to the user's reference.
+Each approach must contain, in this order:
 
+1. idea, Time Complexity, Space Complexity, Example line
+2. a DRY RUN TABLE written as comment lines
+3. the code, with short side comments beside the lines
 
-The comments should explain what is happening during
-the actual example/dry run.
+The table shows one row per iteration: loop variables, the
+values that change, the comparison with its true/false
+result, and the action taken.
+
+The side comments carry the same real values, one value per
+iteration, separated by " | ". Example:
+
+mid = l + (r - l) // 2   # 5 | 2 | 0 | 1
+if nums[mid] == target:  # 11==3 F | 5==3 F | 1==3 F | 3==3 T
 
 Follow the reference style for:
 
@@ -339,28 +356,14 @@ Follow the reference style for:
 - result updates
 - changes to sums/counters/maps/etc.
 
-Comments should appear beside the relevant code.
-
-Example:
-
-left = 0       # Example: left starts at index 0
-
-The important requirement is:
-
 DO NOT just explain what the code does.
 
-SHOW THE DRY RUN THROUGH THE CODE.
+Show real values from a small example in both the table
+and the side comments.
 
-For loops, show how the values change.
-
-For conditions, show how the condition evaluates.
-
-For pointer movement, show the new pointer values.
-
-For result updates, show the new result value.
-
-The comments should be concrete and based on a real
-small example.
+Keep every side comment short (about 40 characters, never
+more than 60). If more detail is needed, put it in the
+table, not in the side comment.
 
 ==================================================
 JAVA
@@ -924,8 +927,8 @@ The user wants:
 - Brute Force when genuinely applicable
 - Better when genuinely applicable
 - Optimal when genuinely applicable
-- detailed comments
-- dry-run information beside the code
+- a dry run table (as comments) above each approach's code
+- short side comments beside the code carrying the real values
 - concrete example values
 - loop iteration tracking
 - pointer/index changes
@@ -958,10 +961,18 @@ VERY IMPORTANT COMMENTING RULE
 
 Do not merely add a few comments.
 
-The user's reference uses the code itself to teach the
-algorithm.
+The user's reference teaches the algorithm with a dry run
+table above the code AND short side comments beside it.
 
-Comments should track the example as the code executes.
+The table has one row per iteration and the side comments
+carry the same values, separated by " | ".
+
+The table and the side comments must agree with each other
+and with the real code. Check every number.
+
+Keep every side comment short (about 40 characters, never
+more than 60). Do not write "Iteration 1:", "Iteration 2:"
+on every line; the table already names the iterations.
 
 Show variable changes beside relevant statements.
 
