@@ -2,55 +2,70 @@
 
 This text is added to the Gemini prompts so every generated Java and Python
 file follows the exact commenting style of the repository.
+
+Format of every approach:
+  1. idea, Time, Space
+  2. Example input
+  3. DRY RUN TABLE (comment block, above the code)
+  4. code with SHORT side comments that carry the real values
 """
 
 JAVA_EXAMPLE = r'''
 public class Solution {
     public boolean searchMatrix(int[][] matrix, int target) {
         // Brute Force Approach:
-        // Iterate through every row and every column of the matrix to check if any element matches the target.
+        // Check every row and every column to see if any element equals target.
         // Time Complexity: O(m * n) where m is rows and n is columns.
         // Space Complexity: O(1).
-        // Example matrix: [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target = 3
-        int bruteM = matrix.length; // bruteM = 3 (number of rows)
-        int bruteN = matrix[0].length; // bruteN = 4 (number of columns)
-        for (int i = 0; i < bruteM; i++) { // i = 0, 1, 2... checking each row
-            for (int j = 0; j < bruteN; j++) { // j = 0, 1, 2, 3... checking each column
-                if (matrix[i][j] == target) { // matrix[0][0] == 3 (1 == 3 -> false), matrix[0][1] == 3 (3 == 3 -> true)
-                    return true; // returns true when match found
+        // Example: matrix = [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target = 3
+        //
+        // Dry run table:
+        // i | j | matrix[i][j] | equals target?
+        // 0 | 0 |      1       | no  (1 != 3)
+        // 0 | 1 |      3       | yes (3 == 3) -> return true
+        int bruteM = matrix.length;               // 3 rows
+        int bruteN = matrix[0].length;            // 4 columns
+        for (int i = 0; i < bruteM; i++) {        // i = 0
+            for (int j = 0; j < bruteN; j++) {    // j = 0 | 1
+                if (matrix[i][j] == target) {     // 1==3 F | 3==3 T
+                    return true;                  // found at i=0, j=1
                 }
             }
         }
-        // return false; // returns false if loop completes without finding target
+        // return false; // would end here if no element matched
 
         // Optimal Approach:
-        // Treat the 2D matrix as a virtual 1D sorted array of size m * n.
+        // Treat the 2D matrix as one sorted 1D array of size m * n and binary search it.
         // Time Complexity: O(log(m * n))
         // Space Complexity: O(1)
+        // Example: matrix = [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target = 3
+        //
+        // Dry run table (m = 3, n = 4):
+        // Iter | l | r  | mid | row,col | value | compare  | action
+        //   1  | 0 | 11 |  5  |  1,1    |  11   | 11 > 3   | r = 5 - 1 = 4
+        //   2  | 0 |  4 |  2  |  0,2    |   5   |  5 > 3   | r = 2 - 1 = 1
+        //   3  | 0 |  1 |  0  |  0,0    |   1   |  1 < 3   | l = 0 + 1 = 1
+        //   4  | 1 |  1 |  1  |  0,1    |   3   |  3 == 3  | return true
+        int m = matrix.length;                    // 3 rows
+        int n = matrix[0].length;                 // 4 columns
 
-        // Example matrix: [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target = 3
-        int m = matrix.length;    // m = 3 (number of rows)
-        int n = matrix[0].length; // n = 4 (number of columns)
+        int l = 0;                                // left pointer = 0
+        int r = m * n - 1;                        // 3 * 4 - 1 = 11
 
-        int l = 0;                // l = 0 (left pointer)
-        int r = m * n - 1;        // r = 3 * 4 - 1 = 11 (right pointer)
+        while (l <= r) {                          // 0<=11 T | 0<=4 T | 0<=1 T | 1<=1 T
+            int mid = l + (r - l) / 2;            // 5 | 2 | 0 | 1
 
-        while (l <= r) {          // Condition: Iteration 1: 0 <= 11 (true) | Iteration 2: 0 <= 4 (true) | Iteration 3: 0 <= 1 (true) | Iteration 4: 1 <= 1 (true)
-            int mid = l + (r - l) / 2;   // Iteration 1: mid = 5 | Iteration 2: mid = 2 | Iteration 3: mid = 0 | Iteration 4: mid = 1
+            int row = mid / n;                    // 1 | 0 | 0 | 0
+            int col = mid % n;                    // 1 | 2 | 0 | 1
 
-            int row = mid / n;    // Iteration 1: row = 1 | Iteration 2: row = 0 | Iteration 3: row = 0 | Iteration 4: row = 0
-            int col = mid % n;    // Iteration 1: col = 1 | Iteration 2: col = 2 | Iteration 3: col = 0 | Iteration 4: col = 1
-
-            if (matrix[row][col] == target) {   // Iteration 1: matrix[1][1] == 3 (11 == 3 -> false) | Iteration 2: matrix[0][2] == 3 (5 == 3 -> false) | Iteration 3: matrix[0][0] == 3 (1 == 3 -> false) | Iteration 4: matrix[0][1] == 3 (3 == 3 -> true)
-                return true;      // Iteration 4: returns true
+            if (matrix[row][col] == target) {     // 11==3 F | 5==3 F | 1==3 F | 3==3 T
+                return true;                      // iteration 4: found
             }
-
-            else if (matrix[row][col] < target) {   // Iteration 1: matrix[1][1] < 3 (11 < 3 -> false) | Iteration 2: matrix[0][2] < 3 (5 < 3 -> false) | Iteration 3: matrix[0][0] < 3 (1 < 3 -> true)
-                l = mid + 1;      // Iteration 3: l = 0 + 1 = 1
+            else if (matrix[row][col] < target) { // 11<3 F | 5<3 F | 1<3 T
+                l = mid + 1;                      // iteration 3: l = 1
             }
-
-            else {                // Iteration 1: taken (11 > 3) | Iteration 2: taken (5 > 3)
-                r = mid - 1;      // Iteration 1: r = 5 - 1 = 4 | Iteration 2: r = 2 - 1 = 1
+            else {                                // iteration 1 and 2 land here
+                r = mid - 1;                      // 5-1=4 | 2-1=1
             }
         }
         return false;
@@ -62,44 +77,53 @@ PYTHON_EXAMPLE = r'''
 class Solution:
     def searchMatrix(self, matrix, target):
         # Brute Force Approach:
-        # Iterate through every row and every column of the matrix to check if any element matches the target.
+        # Check every row and every column to see if any element equals target.
         # Time Complexity: O(m * n) where m is rows and n is columns.
         # Space Complexity: O(1).
-        # Example matrix: [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target = 3
-        brute_m = len(matrix)  # brute_m = 3 (number of rows)
-        brute_n = len(matrix[0])  # brute_n = 4 (number of columns)
-        for i in range(brute_m):  # i = 0, 1, 2... checking each row
-            for j in range(brute_n):  # j = 0, 1, 2, 3... checking each column
-                if matrix[i][j] == target:  # matrix[0][0] == 3 (1 == 3 -> False), matrix[0][1] == 3 (3 == 3 -> True)
-                    return True  # returns True when match found
-        # return False  # returns False if loop completes without finding target
+        # Example: matrix = [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target = 3
+        #
+        # Dry run table:
+        # i | j | matrix[i][j] | equals target?
+        # 0 | 0 |      1       | no  (1 != 3)
+        # 0 | 1 |      3       | yes (3 == 3) -> return True
+        brute_m = len(matrix)                     # 3 rows
+        brute_n = len(matrix[0])                  # 4 columns
+        for i in range(brute_m):                  # i = 0
+            for j in range(brute_n):              # j = 0 | 1
+                if matrix[i][j] == target:        # 1==3 F | 3==3 T
+                    return True                   # found at i=0, j=1
+        # return False  # would end here if no element matched
 
         # Optimal Approach:
-        # Treat the 2D matrix as a virtual 1D sorted array of size m * n.
+        # Treat the 2D matrix as one sorted 1D array of size m * n and binary search it.
         # Time Complexity: O(log(m * n))
         # Space Complexity: O(1)
+        # Example: matrix = [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target = 3
+        #
+        # Dry run table (m = 3, n = 4):
+        # Iter | l | r  | mid | row,col | value | compare  | action
+        #   1  | 0 | 11 |  5  |  1,1    |  11   | 11 > 3   | r = 5 - 1 = 4
+        #   2  | 0 |  4 |  2  |  0,2    |   5   |  5 > 3   | r = 2 - 1 = 1
+        #   3  | 0 |  1 |  0  |  0,0    |   1   |  1 < 3   | l = 0 + 1 = 1
+        #   4  | 1 |  1 |  1  |  0,1    |   3   |  3 == 3  | return True
+        m = len(matrix)                           # 3 rows
+        n = len(matrix[0])                        # 4 columns
 
-        # Example matrix: [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target = 3
-        m = len(matrix)     # m = 3 (number of rows)
-        n = len(matrix[0])  # n = 4 (number of columns)
+        l = 0                                     # left pointer = 0
+        r = m * n - 1                             # 3 * 4 - 1 = 11
 
-        l = 0               # l = 0 (left pointer)
-        r = m * n - 1       # r = 3 * 4 - 1 = 11 (right pointer)
+        while l <= r:                             # 0<=11 T | 0<=4 T | 0<=1 T | 1<=1 T
+            mid = l + (r - l) // 2                # 5 | 2 | 0 | 1
 
-        while l <= r:       # Condition: Iteration 1: 0 <= 11 (True) | Iteration 2: 0 <= 4 (True) | Iteration 3: 0 <= 1 (True) | Iteration 4: 1 <= 1 (True)
-            mid = l + (r - l) // 2   # Iteration 1: mid = 5 | Iteration 2: mid = 2 | Iteration 3: mid = 0 | Iteration 4: mid = 1
+            row = mid // n                        # 1 | 0 | 0 | 0
+            col = mid % n                         # 1 | 2 | 0 | 1
 
-            row = mid // n  # Iteration 1: row = 1 | Iteration 2: row = 0 | Iteration 3: row = 0 | Iteration 4: row = 0
-            col = mid % n   # Iteration 1: col = 1 | Iteration 2: col = 2 | Iteration 3: col = 0 | Iteration 4: col = 1
-
-            if matrix[row][col] == target:   # Iteration 1: matrix[1][1] == 3 (11 == 3 -> False) | Iteration 2: matrix[0][2] == 3 (5 == 3 -> False) | Iteration 3: matrix[0][0] == 3 (1 == 3 -> False) | Iteration 4: matrix[0][1] == 3 (3 == 3 -> True)
-                return True  # Iteration 4: returns True
-
-            elif matrix[row][col] < target:  # Iteration 1: matrix[1][1] < 3 (11 < 3 -> False) | Iteration 2: matrix[0][2] < 3 (5 < 3 -> False) | Iteration 3: matrix[0][0] < 3 (1 < 3 -> True)
-                l = mid + 1  # Iteration 3: l = 0 + 1 = 1
-
-            else:            # Iteration 1: taken (11 > 3) | Iteration 2: taken (5 > 3)
-                r = mid - 1  # Iteration 1: r = 5 - 1 = 4 | Iteration 2: r = 2 - 1 = 1
+            if matrix[row][col] == target:        # 11==3 F | 5==3 F | 1==3 F | 3==3 T
+                return True                       # iteration 4: found
+            elif matrix[row][col] < target:       # 11<3 F | 5<3 F | 1<3 T
+                l = mid + 1                       # iteration 3: l = 1
+            else:                                 # iteration 1 and 2 land here
+                r = mid - 1                       # 5-1=4 | 2-1=1
 
         return False
 '''
@@ -122,61 +146,70 @@ THE RULES THIS EXAMPLE FOLLOWS (apply every one to the new problem):
    in this order: Brute Force first, then Better (only if it truly
    exists), then Optimal last.
 
-2. Each approach starts with a comment block, in this order:
-   - "Brute Force Approach:" / "Better Approach:" / "Optimal Approach:"
-   - one or two plain lines explaining the idea
-   - "Time Complexity: ..."
-   - "Space Complexity: ..."
-   - "Example ...: <the concrete input>" line
+2. Each approach starts with a comment block, in EXACTLY this order:
+   a) "Brute Force Approach:" / "Better Approach:" / "Optimal Approach:"
+   b) one or two plain lines explaining the idea
+   c) "Time Complexity: ..."
+   d) "Space Complexity: ..."
+   e) "Example: <the concrete input>" line
+   f) a DRY RUN TABLE written as comment lines, directly above the code
 
 3. Choose ONE small concrete example for the current problem and use
-   it in every dry-run comment of every approach. Copy the same
-   "Example ..." line above each approach.
+   it in the table and in the side comments of every approach.
+   Copy the same "Example: ..." line above each approach.
 
-4. Variables of the brute-force approach get a "brute" prefix in Java
+4. The dry run table has one row per iteration. Columns are the loop
+   variable(s), the values that change (pointers, sums, computed values),
+   the comparison with its true/false result, and the action taken.
+   Keep the table narrow (use short column names) and trace EVERY
+   iteration until the algorithm ends for the example.
+
+5. Variables of the brute-force approach get a "brute" prefix in Java
    (bruteM, bruteN) and "brute_" in Python (brute_m, brute_n), so they
    do not clash with the optimal approach's variables.
 
-5. When an earlier approach would end with a final fall-through return
+6. When an earlier approach would end with a final fall-through return
    that stops the method before the next approach runs, write that
    return as a COMMENTED-OUT line with a short explanation
-   (see "// return false; // returns false if ...").
+   (see "// return false; // would end here ...").
    A return inside a loop or condition stays active.
 
-6. Every meaningful line has a trailing comment on the SAME line:
-   - declarations: "// m = 3 (number of rows)"
-   - pointers: "// r = 3 * 4 - 1 = 11 (right pointer)"
-   - loops: "// i = 0, 1, 2... checking each row"
-   - loop conditions: "// Condition: Iteration 1: 0 <= 11 (true) |
-     Iteration 2: 0 <= 4 (true) | Iteration 3: ..."
-   - computed values: "// Iteration 1: mid = 5 | Iteration 2: mid = 2 | ..."
-   - if / else-if conditions: show the actual values and the result:
-     "// Iteration 1: matrix[1][1] == 3 (11 == 3 -> false) | ..."
-   - updates: "// Iteration 1: r = 5 - 1 = 4 | Iteration 2: r = 2 - 1 = 1"
-   - else branch: "// Iteration 1: taken (11 > 3) | ..."
-   Separate iterations with " | " on one line. Trace EVERY iteration
-   until the algorithm ends for the example.
+7. Every meaningful line of code has a SHORT trailing comment on the
+   SAME line (about 40 characters, never more than 60) that carries
+   the REAL values from the dry run:
+   - declarations: "// 3 rows"
+   - pointers: "// 3 * 4 - 1 = 11"
+   - loops: "// i = 0 | 1 | 2"
+   - computed values: "// 5 | 2 | 0 | 1"  (one value per iteration)
+   - conditions: "// 11==3 F | 5==3 F | 1==3 F | 3==3 T"
+   - updates: "// 5-1=4 | 2-1=1"
+   - returns: "// iteration 4: found"
+   Separate iterations with " | ". Do NOT write the words "Iteration 1:",
+   "Iteration 2:" on every line; the table already names the iterations.
+   If a comment would be longer than 60 characters, shorten it and let
+   the table carry the detail.
 
-7. Align the trailing comments with spaces where several consecutive
-   lines declare related values, as in the example.
+8. Align the trailing comments in one column (same indentation) for the
+   whole approach, as in the example.
 
-8. Keep blank lines between logical blocks exactly as the example does.
+9. Keep blank lines between logical blocks exactly as the example does.
 
-9. Do not add generic comments like "// loop through array". Every
-   comment shows real values from the example dry run.
+10. Do not add generic comments like "// loop through array". Every
+    comment shows real values from the example dry run.
 
-10. SIMULATE the algorithm step by step on your chosen example before
-    writing the comments. Every number in every comment must be
-    correct. Never guess a value.
+11. SIMULATE the algorithm step by step on your chosen example before
+    writing the table and comments. The table and the side comments
+    MUST agree with each other and with the real code. Every number
+    must be correct. Never guess a value.
 
-11. Python must use the same structure and the SAME wording in its
+12. Python must use the same structure and the SAME wording in its
     comments (with # instead of //, True/False instead of true/false,
     // for integer division). It is NOT a shorter version of Java.
 
-12. Code must be complete and runnable: the required class and method
+13. Code must be complete and runnable: the required class and method
     from the LeetCode signature, proper indentation, real newlines.
 
-13. Do not copy this example's problem content. Copy only its STYLE and
+14. Do not copy this example's problem content. Copy only its STYLE and
     LAYOUT, applied to the problem you were asked about.
 
 ----- JAVA STYLE EXAMPLE START -----
