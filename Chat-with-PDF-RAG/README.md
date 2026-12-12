@@ -44,19 +44,7 @@ Watch the demo above to see the full workflow: sign in with **Try demo**, upload
 - `docker-compose.yml` - runs the whole stack with Docker
 
 ## ⚙️ How it works
-```mermaid
-flowchart LR
-    A[Upload PDFs] --> B[FastAPI backend]
-    B --> C[Extract text page by page]
-    C --> D[Split into chunks with file name and page number]
-    D --> E[Create embeddings]
-    E --> F[(FAISS index)]
-    G[Ask a question] --> H[Retrieve relevant chunks from selected PDFs]
-    F --> H
-    H --> I[LLM generates answer from the context]
-    I --> J[Answer with citations]
-    B <--> K[(PostgreSQL: users, documents, chats)]
-```
+(workflow.png)
 
 1. I sign in (or use Try demo) and upload one or more PDFs
 2. The backend extracts the text page by page and splits it into overlapping chunks that keep the file name and page number
