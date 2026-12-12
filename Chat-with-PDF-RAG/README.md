@@ -13,6 +13,10 @@ You can sign up, or use **Try demo (no sign-up)** on the login page. The backend
 
 https://drive.google.com/file/d/1ozJOaTCCYlZW7tqzgF0kw08XQbAB-H18/view?usp=sharing
 
+https://github.com/user-attachments/assets/4d2826ac-cf72-4060-88d1-5db365a79cfe
+
+
+
 Watch the demo above to see the full workflow: sign in with **Try demo**, upload three interview cheat sheets (DBMS, Computer Networks, SQL), and ask questions such as ACID properties, TCP vs UDP, and DELETE vs DROP vs TRUNCATE.
 
 ## 📸 Screenshots
