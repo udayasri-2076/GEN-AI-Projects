@@ -20,9 +20,6 @@ https://github.com/user-attachments/assets/4d2826ac-cf72-4060-88d1-5db365a79cfe
 Watch the demo above to see the full workflow: sign in with **Try demo**, upload three interview cheat sheets (DBMS, Computer Networks, SQL), and ask questions such as ACID properties, TCP vs UDP, and DELETE vs DROP vs TRUNCATE.
 
 ## 📸 Screenshots
-**Chat view:** answer with citation chips showing the source file and page
-
-![Chat view](chat.png)
 
 **Login screen:** sign in, sign up, or try the demo
 
