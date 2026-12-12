@@ -17,9 +17,11 @@ Watch the demo above to see the full workflow: sign in with **Try demo**, upload
 
 ## 📸 Screenshots
 **Chat view:** answer with citation chips showing the source file and page
+
 ![Chat view](chat.png)
 
 **Login screen:** sign in, sign up, or try the demo
+
 ![Login screen](login.png)
 
 ## 🛠️ Tech Stack
