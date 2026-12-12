@@ -44,7 +44,7 @@ Watch the demo above to see the full workflow: sign in with **Try demo**, upload
 - `docker-compose.yml` - runs the whole stack with Docker
 
 ## ⚙️ How it works
-(workflow.png)
+![Working flow](workflow.png)
 
 1. I sign in (or use Try demo) and upload one or more PDFs
 2. The backend extracts the text page by page and splits it into overlapping chunks that keep the file name and page number
